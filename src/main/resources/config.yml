@@ -1,0 +1,30 @@
+# ThemeparkCoasters – Einstellungen
+# Geschwindigkeiten in Blöcken pro Tick (1 b/t = 72 km/h), Beschleunigungen in Blöcken pro Tick².
+
+physics:
+  # Erdbeschleunigung: 9,81 m/s² = 0.0245 b/t²
+  gravity: 0.0245
+  # Rollreibung (konstant) und Luftwiderstand (* v²)
+  rolling-friction: 0.00008
+  air-drag: 0.0006
+  # Absolute Höchstgeschwindigkeit
+  max-speed: 4.0
+  # Bremsverzögerung beim Einfahren in Stationen / Haltepunkte
+  station-deceleration: 0.012
+
+track:
+  # Strecken mit Block-Displays zeichnen (Schienen, Mittelrohr, Querträger)
+  render: true
+
+models:
+  # true = Custom-Modelle aus dem Resource Pack (themeparkcoasters:kaernan_car ...),
+  # false = Wagen aus Block-Displays (funktioniert ohne Resource Pack)
+  use-resource-pack: true
+
+resource-pack:
+  # Wird auch über server.properties gesetzt. Hier eintragen, damit /tpc pack funktioniert.
+  url: ''
+  sha1: ''
+  send-on-join: false
+
+autosave-seconds: 60

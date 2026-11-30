@@ -1,0 +1,22 @@
+# Eigene Zugtypen. Die eingebauten Typen (kaernan, krake, classic) können hier überschrieben werden.
+# Koordinaten in Blöcken, relativ zur Wagenmitte (Mitte zwischen den Drehgestellen, Höhe = Unterkante der Räder).
+# Der Wagen schaut nach -Z (Modell-Konvention), +X ist seine rechte Seite.
+#
+# trains:
+#   meinzug:
+#     base: classic            # Vorlage: classic, kaernan oder krake
+#     name: Mein Zug
+#     cars: 4                  # Anzahl Wagen
+#     car-spacing: 2.5         # Abstand der Wagenmitten
+#     wheel-distance: 1.4      # Abstand vorderes/hinteres Drehgestell
+#     ride-height: -0.3        # Höhe des Wagens über der Schiene
+#     car-model: themeparkcoasters:kaernan_car    # Item-Modell aus dem Resource Pack (oder weglassen)
+#     car-model-scale: 2.0
+#     lapbar-model: themeparkcoasters:kaernan_lapbar
+#     lapbar-open-angle: 18    # Grad, + = Bügel kippt nach vorne
+#     lapbar-open-lift: 0.6    # Blöcke nach oben
+#     lapbar-ticks: 20         # Dauer der Bügel-Animation
+#     seats:                   # [x, y, z] Sitz, optional [.., hx, hy, hz] Bügel-Gelenk
+#       - [-0.5, 0.9, 0.1]
+#       - [0.5, 0.9, 0.1]
+trains: {}

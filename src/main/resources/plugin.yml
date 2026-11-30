@@ -1,0 +1,64 @@
+name: ThemeparkCoasters
+version: '${project.version}'
+main: de.themepark.coasters.ThemeparkCoasters
+api-version: '26.3'
+description: Achterbahnen, Züge und Fahrgeschäft-Schilder (TrainCarts + TC-Coasters + AdvancedSigns in einem Plugin)
+authors: [Erik]
+website: https://github.com
+commands:
+  tpc:
+    description: ThemeparkCoasters Hauptbefehl (Hilfe, Fahrgeschäfte, Schilder, Pack)
+    aliases: [themepark, coaster]
+    usage: /tpc help
+  tcc:
+    description: Strecken-Editor (TC-Coasters kompatible Befehle)
+    aliases: [track, strecke]
+    usage: /tcc help
+  train:
+    description: Zug-Befehle (TrainCarts-ähnlich)
+    aliases: [zug, tctrain]
+    usage: /train help
+permissions:
+  themepark.*:
+    description: Alle Rechte
+    default: op
+    children:
+      themepark.admin: true
+      themepark.edit: true
+      themepark.lock: true
+      themepark.train: true
+      themepark.ride: true
+      themepark.ride.build: true
+      themepark.sign.*: true
+      themepark.sign.remote: true
+      themepark.sign.command: true
+  themepark.ride:
+    description: Mitfahren
+    default: true
+  themepark.edit:
+    description: Strecken bearbeiten (/tcc, Editor)
+    default: op
+  themepark.lock:
+    description: Achterbahnen sperren/entsperren
+    default: op
+  themepark.train:
+    description: Züge spawnen/steuern (/train)
+    default: op
+  themepark.ride.build:
+    description: Fertige Fahrgeschäfte bauen (/tpc ride build)
+    default: op
+  themepark.sign.*:
+    description: Alle Schildtypen bauen
+    default: op
+  themepark.sign.remote:
+    description: Fernsteuerungs-Schilder [train name]
+    default: op
+  themepark.sign.command:
+    description: command-Schilder (führen Konsolenbefehle aus)
+    default: op
+  themepark.exit.always:
+    description: Auch bei geschlossenen Bügeln aussteigen
+    default: false
+  themepark.admin:
+    description: Reload usw.
+    default: op
