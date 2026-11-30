@@ -239,7 +239,7 @@ public final class Controllers {
      * Covers TrainCarts "station", AdvancedSigns "coaster" and "parkbahn".
      */
     public static class Station implements Controller {
-        public enum Kind { STATION, COASTER, PARK }
+        public enum Kind { STATION, COASTER, PARK, UNLOAD }
         private final Kind kind;
         private final int waitTicks;
         private final boolean timerOnEnter;
@@ -248,6 +248,7 @@ public final class Controllers {
         private final Block redstoneBlock;
         private final String name;
         private int state; // 0 = opening, 1 = boarding, 2 = closing, 3 = dispatch
+        private boolean ejected;
         private int timer;
         private boolean timerRunning;
         private BossBar bar;
@@ -280,6 +281,14 @@ public final class Controllers {
                     state = 1;
                 }
                 case 1 -> {
+                    if (kind == Kind.UNLOAD) {
+                        timerRunning = true;
+                        if (!ejected && t.lapbarProgress() >= 1) {
+                            ejected = true;
+                            t.riders().forEach(p -> p.sendActionBar(Component.text("Ausstieg – bitte alle aussteigen!", NamedTextColor.GOLD)));
+                            t.ejectAll();
+                        }
+                    }
                     if (!timerRunning && !t.riders().isEmpty()) timerRunning = true;
                     if (timerRunning) timer--;
                     updateBar(t);
@@ -297,9 +306,11 @@ public final class Controllers {
                         redstoneBlock.setType(previousBlock == null ? Material.AIR : previousBlock);
                     }
                     hideBar();
-                    t.playSound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 1.6f);
-                    t.riders().forEach(p -> p.showTitle(net.kyori.adventure.title.Title.title(
-                            Component.text("Gute Fahrt!", NamedTextColor.GOLD), Component.text(name, NamedTextColor.YELLOW))));
+                    if (kind != Kind.UNLOAD) {
+                        t.playSound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 1.6f);
+                        t.riders().forEach(p -> p.showTitle(net.kyori.adventure.title.Title.title(
+                                Component.text("Gute Fahrt!", NamedTextColor.GOLD), Component.text(name, NamedTextColor.YELLOW))));
+                    }
                     t.markDeparted();
                     if (kind == Kind.PARK) {
                         double v = launchSpeed > 0 ? launchSpeed : Math.max(0.15, t.lastCruiseSpeed());

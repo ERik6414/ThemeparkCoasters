@@ -21,10 +21,17 @@ Kärnan-Zug aus Blockbench (Modell + animierte Bügel).
 
 | Befehl | Bahn |
 |---|---|
-| `/tpc ride build kaernan [szenerie] [züge]` | Schwur des Kärnan – 73 m vertikaler Lift mit Rückwärts-Freifall, 97°-Drop, Herzfigur, Airtime-Hügel, Oktopus-Arme, überhöhte Kurve, Heartline Roll; 4 Wagen à 4 Sitze |
-| `/tpc ride build krake [szenerie] [züge]` | Krake – 41 m Kettenlift, Haltebremse über dem 87°-Drop, Splash-Zone, Immelmann, Camelback; 3 Reihen à 6 Sitze |
+| `/tpc ride build kaernan [szenerie] [züge]` | Schwur des Kärnan – **echter Grundriss aus OpenStreetMap (1 m = 1 Block)**, Ausstieg + Einstieg, Dunkelteil, 79-m-Turm mit 73 m Vertikallift, Rückwärts-Freifall, 180°-Kehre oben, 67-m-Drop (90°), Herzfigur, Oktopus-Arm, überhöhte Kurve, Airtime-Hügel, Heartline Roll – ca. 1225 m, bis 126 km/h; 4 Wagen à 4 Sitze |
+| `/tpc ride build krake [szenerie] [züge]` | Krake – 41 m Kettenlift, Haltebremse über dem 87°-Drop, Splash-Zone, Immelmann, Camelback – ca. 445 m; 3 Reihen à 6 Sitze |
+| `/tpc ride remove <name>` | Fahrgeschäft samt aller gesetzten Blöcke wieder entfernen (Block-Protokoll) |
 
-Gebaut wird an deiner Position in Blickrichtung. `szenerie` setzt echte Blöcke (Stützen, Bahnsteig, Kärnan-Turm, Krake-Wasserbecken).
+Gebaut wird an deiner Position in Blickrichtung. Die Strecke besteht aus **echten Blöcken** (zwei Schienen + Mittelträger),
+der Zug fährt sichtbar darauf. `szenerie` setzt zusätzlich Stützen, Bahnsteig, Halle (Dunkelteil), den Kärnan-Turm und das
+Krake-Wasserbecken. Alle gesetzten Blöcke werden protokolliert, `/tpc ride remove` stellt den vorherigen Zustand wieder her.
+
+Kärnan-Grundriss: `tools/gen_kaernan.py` erzeugt `rides/kaernan.csv` aus der OSM-Mittellinie (© OpenStreetMap-Mitwirkende,
+ODbL 1.0, siehe `tools/data/kaernan_osm_path.json`). Höhen außerhalb des Turms sind aus der Element-Reihenfolge, den OSM-Ebenen
+(Brücken) und dem Konzeptbild geschätzt; Kurvenneigungen ergeben sich aus Tempo und Radius.
 Mit `2` oder `3` Zügen fahren mehrere Züge mit Blockabschnitten (Station → Lift-Block → Bremsen-Block).
 Die Layouts folgen den öffentlichen Eckdaten (Höhe, Länge, Elemente, Reihenfolge); exakte Baupläne sind nicht öffentlich.
 
@@ -69,7 +76,7 @@ waiter, mutex, spawn, switcher (Tag/Ziel/Zufall → nächste Weiche), skip, reve
 **AdvancedSigns (verbessert – keine Richtungszeile nötig):** `holdandrelease, enableslowdown, brakeandslow, freefall, parkbahn,
 coaster` (Station mit Countdown-Bossbar, Bügeln, Redstone-Block für Tore)
 
-**Neu:** `lift` (Kettenlift bis `lift | end`), `rollback` (Rückwärts-Freifall im Lift), `blocksection` (Blockbremse),
+**Neu:** `lift` (Kettenlift bis `lift | end`), `rollback` (Rückwärts-Freifall im Lift), `unload` (Ausstieg vor dem Einstieg), `blocksection` (Blockbremse),
 `trim`, `wait`, `splash`, `photo` (Onride-Foto), `title`, `music`, `countdown`, `gate`, `command`, `speedlimit`
 
 Alle Schilder mit Erklärung ingame: `/tpc signs`.

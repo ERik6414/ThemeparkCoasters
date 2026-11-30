@@ -163,12 +163,14 @@ public final class Car {
         if (!spawned) return;
         Location at = MathUtil.loc(train.world(), origin);
         Quaternionf q = MathUtil.toF(rot);
+        // Minecraft renders item displays turned by 180° around Y; undo that so the model's front (-Z) points forward
+        Quaternionf qItem = MathUtil.toF(new Quaterniond(rot).rotateY(Math.PI));
         if (body != null) {
             float s = (float) type.carModelScale;
             // item models are rendered around their (8,8,8) point; the car origin sits at model y = carModelOffsetY px
             Vector3d corr = rot.transform(new Vector3d(0, -(type.carModelOffsetY - 8) / 16.0 * s, 0));
             move(body, at);
-            setTransform(body, MathUtil.toF(corr), q, new Vector3f(s, s, s));
+            setTransform(body, MathUtil.toF(corr), qItem, new Vector3f(s, s, s));
         }
         for (int i = 0; i < bodyBoxes.size(); i++) {
             TrainType.Box b = type.fallbackBoxes.get(i);
@@ -182,6 +184,7 @@ public final class Car {
         // +angle tips the top of the bar forward (towards -Z): rotation around +X by -angle in a right handed frame
         Quaterniond bar = new Quaterniond(rot).rotateX(-ang);
         Quaternionf barF = MathUtil.toF(bar);
+        Quaternionf barItem = MathUtil.toF(new Quaterniond(bar).rotateY(Math.PI));
         for (int i = 0; i < type.seats.size(); i++) {
             TrainType.Seat seat = type.seats.get(i);
             Vector3d hingeLocal = new Vector3d(seat.hinge()).add(0, lift, 0);
@@ -190,7 +193,7 @@ public final class Car {
                 Display d = lapbars.get(i);
                 float s = (float) type.lapbarModelScale;
                 move(d, at);
-                setTransform(d, MathUtil.toF(hingeOffset), barF, new Vector3f(s, s, s));
+                setTransform(d, MathUtil.toF(hingeOffset), barItem, new Vector3f(s, s, s));
             }
             if (i < lapbarBoxes.size()) {
                 List<BlockDisplay> l = lapbarBoxes.get(i);

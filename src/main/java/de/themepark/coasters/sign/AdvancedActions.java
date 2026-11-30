@@ -26,7 +26,26 @@ public final class AdvancedActions {
     public static List<SignAction> all() {
         return List.of(new HoldAndRelease(), new EnableSlowdown(), new BrakeAndSlow(), new Freefall(), new Parkbahn(), new CoasterStation(),
                 new Lift(), new Rollback(), new BlockSection(), new Trim(), new Wait(), new Splash(), new Photo(), new TitleSign(),
-                new Music(), new Countdown(), new Gate(), new CommandSign(), new SpeedLimit());
+                new Music(), new Countdown(), new Gate(), new CommandSign(), new SpeedLimit(), new Unload());
+    }
+
+    /** Unload platform before the boarding station (Kärnan: Ausstieg, then Einstieg). */
+    static final class Unload extends Adv implements SignManager.BlockBoundary {
+        public String name() { return "unload"; }
+        public List<String> aliases() { return List.of("ausstieg"); }
+        public String description() { return "Ausstieg: Zug hält, Bügel öffnen, alle steigen aus, Bügel zu, weiter zum Einstieg."; }
+        public String usage() { return "unload | <wartezeit s> | <weiterfahr-speed>"; }
+        public String sectionId(SignContext c) { return "node:" + c.node.id(); }
+        public StopRequest stop(SignContext c) {
+            Train t = c.train;
+            int wait = MathUtil.parseTicks(c.sign.word(2, 0, "8"), 160);
+            double v = MathUtil.parseSpeed(c.sign.word(3, 0, "0.2"), 0.2);
+            return new StopRequest(SignAction.Helper.centerOffset(t), () -> {
+                t.props().gravity = true;
+                t.props().friction = true;
+                t.setController(new Controllers.Station(Controllers.Station.Kind.UNLOAD, "Ausstieg", wait, false, v, 2, null));
+            });
+        }
     }
 
     abstract static class Adv implements SignAction {

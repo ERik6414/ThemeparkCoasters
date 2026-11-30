@@ -119,6 +119,18 @@ public final class Commands implements TabExecutor {
             return;
         }
         if (!s.hasPermission("themepark.ride.build")) { err(s, "Keine Rechte (themepark.ride.build)."); return; }
+        if (a[0].equalsIgnoreCase("remove") && a.length >= 2) {
+            Coaster c = plugin.network().findCoaster(a[1]);
+            if (c == null) { err(s, "Achterbahn nicht gefunden. /tcc list"); return; }
+            int legacy = 0;
+            if (a.length > 2 && a[2].equalsIgnoreCase("alt")) {
+                int ground = c.nodes().isEmpty() ? 0 : (int) Math.floor(c.nodes().get(0).posRef().y - 1.2);
+                legacy = plugin.rides().clearLegacy(c, ground);
+            }
+            int restored = plugin.rides().remove(c);
+            ok(s, "Fahrgeschäft " + a[1] + " entfernt (" + restored + " Blöcke wiederhergestellt" + (legacy > 0 ? ", " + legacy + " alte Szenerie-Blöcke entfernt" : "") + ").");
+            return;
+        }
         if (a[0].equalsIgnoreCase("build") && a.length >= 2) {
             boolean scenery = false;
             int trains = 1;
@@ -546,8 +558,8 @@ public final class Commands implements TabExecutor {
         else {
             if (a.length == 1) out = List.of("help", "ride", "track", "train", "signs", "pack", "status", "save", "reload");
             else if (a[0].equalsIgnoreCase("ride")) {
-                if (a.length == 2) out = List.of("build", "list");
-                else if (a.length == 3) out = new ArrayList<>(RideLibrary.RIDES.keySet());
+                if (a.length == 2) out = List.of("build", "remove", "list");
+                else if (a.length == 3) out = a[1].equalsIgnoreCase("remove") ? plugin.network().allCoasters().stream().map(Coaster::name).toList() : new ArrayList<>(RideLibrary.RIDES.keySet());
                 else out = List.of("szenerie", "1", "2", "3");
             } else if (a[0].equalsIgnoreCase("track") || a[0].equalsIgnoreCase("tcc")) out = tabTrack(Arrays.copyOfRange(a, 1, a.length));
             else if (a[0].equalsIgnoreCase("train")) out = tabTrain(Arrays.copyOfRange(a, 1, a.length));
