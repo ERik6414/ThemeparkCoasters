@@ -244,21 +244,26 @@ public final class Train {
         double decel = plugin.settings().stopDecel;
         double lookDist = speed * speed / (2 * decel) + 2.0 + length();
         TrackPosition h = head();
-        // the node the front is standing on (e.g. right after spawning on a station) counts as well
-        TrackNode behind = h.behindNode();
-        double behindDist = h.towardsB() ? h.distance() : h.connection().length() - h.distance();
-        if (behindDist < 0.5 && !behind.id().equals(departedFrom)) {
-            var req = plugin.signs().stopRequest(this, behind);
-            if (req != null && req.offset() - behindDist > -0.05) {
-                double stopAt = req.offset() - behindDist;
-                currentStop = behind.id();
-                setController(new Controllers.ApproachStop(behind.id(), stopAt, req.offset(), decel, () -> {
-                    currentStop = behind.id();
-                    req.onArrive().run();
-                }));
-                return;
-            }
-        }
+        // nodes under the train count as well when it stands still (after spawning on a station or a server restart)
+        double behindLimit = standing ? length() + 0.5 : 0.5;
+        TrackPosition back = h.copy();
+        back.reverse();
+        boolean[] installed = {false};
+        TrackPosition.forEachNodeAhead(net(), back, behindLimit, history, null, (node, d, via) -> {
+            if (node.id().equals(departedFrom)) return true;
+            var req = plugin.signs().stopRequest(this, node);
+            if (req == null) return true;
+            double stopAt = req.offset() - d;
+            if (stopAt < -0.6) return true;
+            currentStop = node.id();
+            setController(new Controllers.ApproachStop(node.id(), Math.max(0, stopAt), req.offset(), decel, () -> {
+                currentStop = node.id();
+                req.onArrive().run();
+            }));
+            installed[0] = true;
+            return false;
+        });
+        if (installed[0]) return;
         TrackPosition.forEachNodeAhead(net(), h, lookDist, null, props.destination, (node, dist, via) -> {
             if (node.id().equals(departedFrom)) return true;
             var req = plugin.signs().stopRequest(this, node);

@@ -42,6 +42,8 @@ public final class Controllers {
         }
 
         public TargetSpeed withAccel(double perTick) { this.accel = perTick; return this; }
+        public double target() { return target; }
+        public boolean keep() { return keep; }
 
         @Override public boolean tick(Train t) {
             double v = t.speed();

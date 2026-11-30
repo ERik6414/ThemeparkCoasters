@@ -192,6 +192,9 @@ public final class TrainManager implements Listener {
             s.set("gravity", t.props().gravity);
             s.set("friction", t.props().friction);
             s.set("maxspeed", t.props().maxSpeed);
+            s.set("speed", t.speed());
+            if (t.controller() instanceof Controllers.Lift l) s.set("lift", l.speed);
+            if (t.controller() instanceof Controllers.TargetSpeed ts && ts.keep()) s.set("constant", ts.target());
         }
         try { y.save(file); } catch (IOException ex) { plugin.getLogger().warning("Konnte Züge nicht speichern: " + ex.getMessage()); }
     }
@@ -218,6 +221,9 @@ public final class TrainManager implements Listener {
                 t.props().gravity = s.getBoolean("gravity", true);
                 t.props().friction = s.getBoolean("friction", true);
                 t.props().maxSpeed = s.getDouble("maxspeed", t.props().maxSpeed);
+                t.setSpeed(s.getDouble("speed", 0));
+                if (s.contains("lift")) t.setController(new Controllers.Lift(s.getDouble("lift")));
+                else if (s.contains("constant")) t.setController(new Controllers.TargetSpeed(t, s.getDouble("constant"), 0, true, null));
                 n++;
             } catch (Exception ex) {
                 plugin.getLogger().warning("Zug " + k + " konnte nicht geladen werden: " + ex.getMessage());

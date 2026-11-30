@@ -454,9 +454,25 @@ public final class Commands implements TabExecutor {
                 for (Train t : plugin.trains().all()) info(s, t.describe());
             }
             case "spawn" -> {
-                if (!(s instanceof Player p)) return;
                 TrainType type = plugin.trainTypes().get(a.length > 1 ? a[1] : "classic");
                 if (type == null) { err(s, "Unbekannter Zugtyp. /train types"); return; }
+                if (a.length > 2 && plugin.network().findCoaster(a[2]) != null) {
+                    // /train spawn <typ> <achterbahn>: in die Station der Achterbahn
+                    Coaster c = plugin.network().findCoaster(a[2]);
+                    TrackNode st = null;
+                    for (TrackNode n : c.nodes()) {
+                        for (String[] l : n.signs()) {
+                            String t = l[1].toLowerCase(Locale.ROOT);
+                            if (t.startsWith("coaster") || t.startsWith("station") || t.startsWith("parkbahn")) { st = n; break; }
+                        }
+                        if (st != null) break;
+                    }
+                    if (st == null && !c.nodes().isEmpty()) st = c.nodes().get(0);
+                    Train t = st == null ? null : plugin.trains().spawnAt(type, st, st.direction(), c.name());
+                    if (t == null) err(s, "Konnte keinen Zug spawnen."); else ok(s, "Zug " + t.name() + " in " + c.name() + " gespawnt.");
+                    return;
+                }
+                if (!(s instanceof Player p)) { err(s, "Konsole: /train spawn <typ> <achterbahn>"); return; }
                 TrackNode n = plugin.network().nearestNode(p.getWorld(), MathUtil.of(p.getLocation()), 16);
                 if (n == null) { err(s, "Kein Node in der Nähe (16 Blöcke)."); return; }
                 org.bukkit.util.Vector look = p.getLocation().getDirection();
